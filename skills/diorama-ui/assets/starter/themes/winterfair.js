@@ -1,0 +1,26 @@
+/* Winterfair: red spine, pine-green ink, snow on every flat top. Festive bench layout. */
+(function () {
+  const S = '#33433f', pine = (x, y, h, c = '#2f7a4d') => `<g transform="translate(${x} ${y})" stroke="${S}" stroke-width="1.6" stroke-linejoin="round"><path d="M-3 0h6v-8h-6z" fill="#8a5a36"/>${[0, 1, 2].map((i) => { const w = h * (0.42 - i * 0.1), b = -6 - i * h * 0.26; return `<path d="M${-w} ${b}Q0 ${b + 6} ${w} ${b}L0 ${b - h * 0.42}Z" fill="${c}"/><path d="M${-w * 0.52} ${b - h * 0.2}Q${-w * 0.2} ${b - h * 0.12} 0 ${b - h * 0.19}T${w * 0.52} ${b - h * 0.2}L0 ${b - h * 0.42}Z" fill="#fff" stroke="#9db4c4" stroke-width="1"/>`; }).join('')}</g>`;
+  const cabin = (x, y, c) => `<g transform="translate(${x} ${y})" stroke="${S}" stroke-width="1.6" stroke-linejoin="round"><path d="M-22 0v-20h44V0z" fill="${c}"/><path d="M-28-18 0-40l28 22-4 3L0-33l-24 18z" fill="#fff" stroke="#9db4c4"/><path d="M-4 0v-12h9V0z" fill="#7b4a2c"/><path d="M-16-13h8v7h-8zM10-13h8v7h-8z" fill="#ffd977"/></g>`;
+  const hill = (d, c) => `<path d="${d}" fill="${c}"/>`;
+  const bauble = (x, y, r, c) => `<g transform="translate(${x} ${y})"><path d="M0 ${-r - 26}V${-r}" stroke="#b98a2a" stroke-width="1.6"/><rect x="-5" y="${-r - 6}" width="10" height="8" rx="2" fill="#e0b040" stroke="${S}" stroke-width="1.6"/><circle r="${r}" fill="${c}" stroke="${S}" stroke-width="2"/><path d="M${-r * 0.93} ${-r * 0.2}Q0 ${r * 0.35} ${r * 0.93} ${-r * 0.2}M${-r * 0.88} ${r * 0.25}Q0 ${r * 0.8} ${r * 0.88} ${r * 0.25}" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/><ellipse cx="${-r * 0.4}" cy="${-r * 0.5}" rx="${r * 0.18}" ry="${r * 0.12}" fill="#fff" opacity=".8"/></g>`;
+  Diorama.theme('winterfair', {
+    name: 'Winter fair', layout: 'bench', labels: 'above',
+    fonts: { display: '"Bitter", Georgia, serif', body: '"Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif', mono: 'ui-monospace, Menlo, monospace', href: 'https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600;700&family=Bitter:wght@700;800&display=swap' },
+    shape: { radius: 15, button: 9, ink: 1.9, depth: 'soft', caps: true },
+    words: { play: 'Have a go', lessons: 'Projects', lesson: 'Project', nextLesson: 'Next project' },
+    modes: {
+      light: { paper: '#fbf2e6', card: '#fffaf2', ink: '#2a2623', muted: '#6d655c', line: '#e6d5bf', primary: '#1c7446', onPrimary: '#ffffff', accent: '#cf4338', good: '#2b8a55', warn: '#d8921f', bad: '#cf3a30', floor: '#fdf4e8', grid: '#f0dfca', rail: '#c5403a', onRail: '#fff6ec', title: '#97241d', label: '#1c7446', shade: 'rgb(120 70 30 / .4)', shadow: .22, amb: '#c3d9e6', sky: '#dcebf2', far: '#eef5f8' },
+      dark: { paper: '#12231f', card: '#1a302a', ink: '#f6eee0', muted: '#a9beb2', line: '#2e4b42', primary: '#d9534a', onPrimary: '#21100e', accent: '#e8b04a', good: '#58b983', warn: '#e8b04a', bad: '#ef7468', floor: '#172c26', grid: '#224038', rail: '#8f2b27', onRail: '#fff1e2', title: '#f3c56c', label: '#e8b04a', shade: 'rgb(0 0 0 / .8)', shadow: .55, amb: '#dcebf2', sky: '#1b3a40', far: '#2a4d52', scene: { ink: '#0a1512' } },
+    },
+    scene: { ink: '#3a2a22', primary: '#d8443a', accent: '#2f8a55', stone: '#dba76c', wall: '#f3e2c4', roof: '#cf4338', wood: '#dba168', metal: '#a8adb4', machine: '#2f7a4d', screen: '#28333d', glass: '#a9d3e4', light: '#ffcf4d', leaf: '#2f8a55', cloud: '#ffffff', skin: '#efb890', hair: '#4a3024', wire: '#2f9a5b', hot: '#ee8a2e', good: '#38a765', bad: '#d8443a', neutral: '#e3c9a4', topping: '#ffffff' },
+    topping: { c: 'topping', rise: 0.16, drip: 0.42 },
+    ambient: { glyph: '<svg viewBox="-10 -10 20 20"><path d="M0-9V9M-7.8-4.5 7.8 4.5M7.8-4.5-7.8 4.5M-2.5-7 0-5l2.5-2M-2.5 7 0 5l2.5 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>', count: 20, dir: 'fall', size: 16, time: 22 },
+    decor: {
+      band: `<svg viewBox="0 0 900 84" preserveAspectRatio="xMidYMax slice"><rect width="900" height="84" fill="var(--sky)"/>${hill('M0 84V60Q150 34 320 58T640 52T900 60V84Z', 'var(--far)')}${pine(180, 72, 40, '#5c9a86')}${pine(700, 70, 36, '#5c9a86')}${cabin(330, 76, '#b4553a')}${pine(385, 78, 52)}${pine(285, 78, 38)}${cabin(520, 78, '#c98a4b')}${pine(580, 80, 46)}${pine(470, 80, 34)}${hill('M0 84V76Q200 64 420 77T900 72V84Z', '#ffffff')}</svg>`,
+      rail: `<svg viewBox="0 0 58 260" preserveAspectRatio="xMidYMax slice"><path d="M0 60Q29 92 58 58" fill="none" stroke="#5b2320" stroke-width="2"/>${[[10, 72], [22, 79], [36, 79], [49, 70]].map(([x, y], i) => `<circle cx="${x}" cy="${y + 4}" r="4.5" fill="${['#ffd35c', '#9fd6a8', '#ffd35c', '#fff'][i]}"/>`).join('')}<g stroke="#4a1d1a" stroke-width="2" stroke-linejoin="round"><path d="M8 250v-52h42v52z" fill="#2f8a55"/><path d="M5 198v-13h48v13z" fill="#38a765"/><path d="M25 250v-65h9v65z" fill="#ffd35c"/><path d="M29 184c-6-15-21-15-19-6 1 6 11 7 19 6 8 1 18 0 19-6 2-9-13-9-19 6z" fill="#ffd35c"/></g><path d="M0 260V246Q14 236 30 245T58 242V260Z" fill="#fff"/></svg>`,
+      stageLeft: `<svg viewBox="0 0 210 200" preserveAspectRatio="xMinYMax meet">${pine(30, 190, 120)}${pine(92, 196, 76, '#3b8f5c')}${bauble(135, 160, 24, '#d8443a')}${hill('M0 200V178Q60 158 120 182T210 196V200Z', '#ffffff')}<path d="M0 178Q60 158 120 182T210 196" fill="none" stroke="#c2d6e2" stroke-width="2"/></svg>`,
+      stageRight: '',
+    },
+  });
+})();

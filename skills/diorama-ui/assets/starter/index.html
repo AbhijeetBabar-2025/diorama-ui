@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Diorama starter</title>
+  <meta name="description" content="Small worlds you can take apart.">
+  <link rel="stylesheet" href="engine/shell.css">
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>This interactive page needs JavaScript to run.</noscript>
+  <script src="engine/core.js"></script>
+  <script src="engine/props.js"></script>
+  <script src="content/props.js"></script>
+  <script src="themes/ledger.js"></script>
+  <script src="themes/winterfair.js"></script>
+  <script src="themes/diwali.js"></script>
+  <script src="themes/tidepool.js"></script>
+  <script src="content/lessons.js"></script>
+  <script src="engine/stage.js"></script>
+  <script src="engine/app.js"></script>
+  <script>
+    window.app = Diorama.mount(document.getElementById('app'), {
+      id: 'starter',
+      brand: { name: 'Small Worlds', tagline: 'Working models you can take apart', mark: 'house' },
+      theme: 'ledger',           // first-visit theme; ?theme=winterfair overrides it
+      // layout: 'bench',        // 'course' | 'bench'; left out, each theme uses its own
+      // mode: 'light',          // left out, follows the reader's system setting
+    });
+  </script>
+</body>
+</html>

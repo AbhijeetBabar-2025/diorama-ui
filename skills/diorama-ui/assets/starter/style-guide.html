@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Style guide</title>
+  <link rel="stylesheet" href="engine/shell.css">
+  <style>
+    /* page layout only; everything on show uses the app's own classes */
+    .sg { padding: 24px; max-width: 1320px; margin: 0 auto; display: grid; gap: 32px; }
+    .sg h1 { font: 800 var(--t-3xl)/1.2 var(--f-display); color: var(--title, var(--ink)); } .sg h2 { font: 800 var(--t-2xl)/1.25 var(--f-display); color: var(--title, var(--ink)); margin-bottom: 12px; }
+    .sg-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; } .sg-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .sg-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } .sg-two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+    .sg-obj { background: var(--floor); display: grid; justify-items: center; align-content: end; gap: 8px; padding: 12px 8px; overflow: hidden; } .sg-obj svg { overflow: visible; max-width: 100%; height: auto; }
+    .sg .lab { position: static; } .sg .lab--ent::after { content: none !important; } .sg .metric { background: var(--card); }
+    .sg-sw { font-size: var(--t-s); } .sg-sw i { display: block; height: 44px; border: 1px solid var(--line); border-radius: var(--r-m); margin-bottom: 4px; }
+    .sg-pad { padding: 16px; } .sg-type p { margin-bottom: 8px; } .sg small { color: var(--muted); font-size: var(--t-s); }
+  </style>
+</head>
+<body>
+  <main class="sg" id="sg"></main>
+  <script src="engine/core.js"></script>
+  <script src="engine/props.js"></script>
+  <script src="content/props.js"></script>
+  <script src="themes/ledger.js"></script>
+  <script src="themes/winterfair.js"></script>
+  <script src="themes/diwali.js"></script>
+  <script src="themes/tidepool.js"></script>
+  <script src="engine/stage.js"></script>
+  <script src="engine/app.js"></script>
+  <script>
+    // Every element in one place. ?theme=diwali&mode=dark picks the look. New props and themes appear by themselves;
+    // add a line to STATES when a prop has a state worth comparing.
+    const D = Diorama, q = new URLSearchParams(location.search), STATES = {
+      house: [{ lit: 1 }], battery: [{ level: 0.1 }, { level: 1 }], machine: [{ on: 1, screen: '4.0' }, { down: 1 }], server: [{ down: 1 }], button: [{ pressed: 1 }], lamp: [{ lit: 1 }], kettle: [{ on: 1 }],
+    };
+    let id = D.themes[q.get('theme')] ? q.get('theme') : Object.keys(D.themes)[0], mode = q.get('mode') || 'light';
+    const obj = (name, spec, theme) => { const { svg, box: b } = D.draw(name, spec, theme), w = b[2] - b[0] + 8, h = b[3] - b[1] + 8; return `<svg width="${w * 1.1}" height="${h * 1.1}" viewBox="${b[0] - 4} ${b[1] - 4} ${w} ${h}" aria-hidden="true">${svg}</svg>`; };
+    function draw() {
+      const t = D.themes[id]; if (!t.modes[mode]) mode = Object.keys(t.modes)[0]; const m = t.modes[mode], st = document.documentElement.style;
+      for (const [k, v] of Object.entries(D.themeVars(t, mode))) st.setProperty(k, v);
+      if (t.fonts.href && !document.querySelector(`[href="${t.fonts.href}"]`)) document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${t.fonts.href}">`);
+      document.body.dataset.labels = t.labels || 'below';
+      const sw = (k, v) => `<div class="sg-sw"><i style="background:${v}"></i>${k}<br><small>${v}</small></div>`, hex = (o) => Object.entries(o).filter(([, v]) => /^#/.test(v)).map(([k, v]) => sw(k, v)).join('');
+      const type = [['3xl', 'Lesson title', 'display'], ['2xl', 'Step title', 'display'], ['xl', 'Box title', 'display'], ['l', 'Body text explains one idea.', 'body'], ['m', 'Buttons, tables, notes', 'body'], ['s', 'Labels and small text', 'body'], ['xs', 'Readout captions', 'body']];
+      document.getElementById('sg').innerHTML = `
+        <header class="sg-top"><h1>${D.esc(t.name)}, ${mode}</h1><div class="sg-row">${Object.entries(D.themes).map(([k, x]) => `<button class="btn ${k === id ? 'btn--main' : ''}" data-t="${k}" aria-pressed="${k === id}">${D.esc(x.name)}</button>`).join('')}<button class="btn" data-m>${mode === 'dark' ? 'Light' : 'Dark'}</button></div></header>
+        <section><h2>Objects, all at one scale</h2><div class="sg-grid">${Object.keys(D.props).flatMap((n) => [{}, ...(STATES[n] || [])].map((s) => `<div class="card sg-obj">${obj(n, s, t)}<span class="lab lab--ent">${n}</span><small>${Object.entries(s).map(([k, v]) => `${k}: ${v}`).join(', ') || 'at rest'}</small></div>`)).join('')}</div></section>
+        <section><h2>Things that move along links</h2><div class="sg-row">${Object.entries(D.packets).map(([n, s]) => `<div class="card sg-obj" style="width:104px"><svg width="44" height="44" viewBox="-11 -11 22 22" aria-hidden="true">${s}</svg><small>${n}</small></div>`).join('')}</div></section>
+        <section class="sg-two">
+          <div><h2>Text</h2><div class="card sg-pad sg-type">${type.map(([k, s, f]) => `<p style="font:${f === 'display' ? 800 : 400} var(--t-${k})/1.35 var(--f-${f})">${s} <small>--t-${k}</small></p>`).join('')}</div></div>
+          <div><h2>Controls</h2><div class="card sg-pad"><div class="sg-row"><button class="btn btn--main">Next: Locks</button><button class="btn">Back</button><button class="btn" disabled>Not yet</button></div>
+            <div class="play"><b>${D.esc((t.words && t.words.play) || 'Try it')}</b><p>One line on what to do.</p><div class="ctls"><label class="ctl--range"><span>Sunlight<output>60%</output></span><input type="range" value="60" style="--p:60%"></label><div class="seg" role="radiogroup" aria-label="Kettles"><span>Kettles</span><button role="radio" aria-checked="true">One</button><button role="radio" aria-checked="false">Two</button></div></div></div></div></div>
+          <div><h2>Labels and readouts</h2><div class="card sg-pad" style="background:var(--floor)"><div class="sg-row"><span class="lab lab--ent">battery</span><button class="lab lab--ent">lamp</button><span class="lab lab--tag" data-tone="good">safe</span><span class="lab lab--tag" data-tone="warn">slow</span><span class="lab lab--tag" data-tone="bad">down</span></div><br><div class="sg-row">${[['', '12'], ['good', '98%'], ['warn', '61%'], ['bad', '4%']].map(([l, v]) => `<div class="metric" data-level="${l}"><span>${l || 'plain'}</span><b>${v}</b></div>`).join('')}</div></div></div>
+          <div><h2>Notes</h2><div class="card sg-pad">${['tip', 'warn', 'fact'].map((k) => `<div class="callout" data-kind="${k}"><p><b>${k}</b><br>A short aside, one or two lines.</p></div>`).join('')}</div></div>
+        </section>
+        <section><h2>Interface colours</h2><div class="sg-grid">${hex(m)}</div></section>
+        <section><h2>Scene colours</h2><div class="sg-grid">${hex({ ...t.scene, ...m.scene })}</div></section>`;
+    }
+    addEventListener('click', (e) => { const b = e.target.closest('[data-t],[data-m]'); if (!b) return; if (b.dataset.t) id = b.dataset.t; else mode = mode === 'dark' ? 'light' : 'dark'; draw(); });
+    draw();
+  </script>
+</body>
+</html>
