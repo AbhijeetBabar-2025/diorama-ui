@@ -32,7 +32,7 @@ Text fields accept HTML and are inserted as written. Pass anything that came fro
 
 ## Entities, links, flows
 **Entity:** `{ prop, at: [x, y, z?], label, tags, tone, dim, act, …anything the prop reads }`. Changing `at` moves it smoothly.
-- `tags: [{ text, tone }]` are short notes floating above it. In a crowded scene a tag can sit nearer to a neighbour, so let it name its subject ("database idle", not "idle").
+- `tags: [{ text, tone }]` are short notes floating above it. For an object with another one behind it, the tag lands on that other object and names the wrong thing. Use tags on the back row only; elsewhere put the value in the label, which stays underneath (`label: 'card debt: $600'`).
 - `act` makes it clickable: `{ toggle: 'key' }`, `{ hold: 'key' }` (true while pressed) or `{ tap: 'key' }` (counts up). The key is in `state`. Give it a `label`, which becomes the keyboard button.
 
 **Link:** `{ from, to, style, bend, via, label, tone, color, cut, heads }`. `style`: arrow (default), `dashed`, or `pipe` (a solid tube: wires, water, roads). `bend: 'x'` or `'y'` goes along that axis first, then turns; `via: [[x, y]]` sets exact corners. `cut: true` breaks it with a cross. `heads`: `none` or `both`. `color` is a scene colour name.
@@ -58,6 +58,11 @@ Show at most three in one step, or the last falls below the fold (`check.py` war
 Readers who ask for reduced motion see no packets or gliding, but `tick` still runs, so controls work for everyone. The Pause button does stop `tick`.
 
 For a real simulation (queues, timeouts, chemistry) put the model in its own file, `content/model.js`, with no page code in it. Then you can run it in Node to check your claims. Show smoothed readings, averaged over a second or two; raw ones flicker.
+
+**A control that changes the plan should restart the run**, or the result mixes two plans. Remember the plan in state and start again when it differs:
+```js
+tick(s, dt) { const plan = `${s.pay}/${s.rate}`; if (plan !== s.plan) return { plan, t: 0 }; … }
+```
 
 **Choices that carry across steps:** state lasts for the whole lesson, but a step's `set` overwrites it on arrival, and a link to step 6 replays every `set` before it. So use `set` only where a step needs a known start, and make the untouched value a sensible default.
 
@@ -85,7 +90,9 @@ Put the model's arithmetic in one place in `react` and derive everything from it
 Useful `tag` values: Setup, Problem, Key idea, Fix, Your turn. End on *Your turn*.
 
 ## Mount options
-`Diorama.mount(el, { id, brand: { name, tagline, mark }, lessons, themes, theme, mode, layout, renderer, words })`
+`Diorama.mount(el, { id, brand: { name, tagline, mark }, lessons, themes, theme, mode, layout, renderer, words, note })`
+- `note` is one short line that stays in view on every step ("General education, not financial advice"). A callout can be scrolled out of sight, so do not rely on one for this.
+- `mode: 'dark'` sets the opening mode for readers who have not chosen; use it when the theme is a dark place.
 - `id` separates saved progress between apps. `mark` is a prop name or an SVG string; `markSpec` passes data to the prop.
 - `themes: ['diwali']` limits the menu; with one theme the menu hides.
 - `words` replaces interface text, for another tone or language: `lessons lesson step of next back nextLesson finish goals timeline changed play guide progress replay pause resume theme min steps`.

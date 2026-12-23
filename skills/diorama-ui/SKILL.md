@@ -65,14 +65,28 @@ SVG isometric is the default: no dependencies, crisp, light, works from a file. 
 ### 7. Check, then look
 ```bash
 node <skill>/scripts/validate.mjs <app>/index.html          # 1 second: references, contrast, NaN, extremes of every control
-python3 <skill>/scripts/check.py <app>/index.html shots     # about 30 seconds: real browser, all steps, themes and 3 sizes
+python3 <skill>/scripts/check.py <app>/index.html shots     # about 45 seconds: real browser, all steps, themes, 3 sizes, every control at its limits
 ```
-Fix the cause of every failure. `style` lines from the validator are departures from the style guide: fix them, or know why this one is different. Then open the pictures: `shots/steps/` has every step, `shots/` has every theme at three sizes. Look at all the steps and at least one phone picture, because no script can tell that a kettle looks like a bucket. Ask of each: can I name every object without its label? Is the scene large and balanced? Does decor cover anything? Would this theme still be recognisable in greyscale?
+Fix the cause of every failure. `style` lines from the validator are departures from the style guide: fix them, or know why this one is different. Then open the pictures. A clean run has never yet meant a finished page, so look at all of them:
+- `shots/sheet-*.png`: every step, six to a picture. Ask of each: can I name every object without its label? Is the scene large and balanced? Does decor cover anything? Would this theme still be recognisable in greyscale?
+- `shots/poked-*.png`: the stage after the reader has acted, with every control at both ends and simulations run to rest. Your moment is in here. Is it obvious without reading the numbers? Does every label still sit by its own object?
+- `shots/phone-*.png`: at least one.
 
-`check.py` sees each step as it arrives. If your moment happens after the reader acts (the outage, the burnt beans), script that too: `window.app.setState({ … })`, wait, screenshot. For a `tick` simulation, also run the model in Node for a minute of simulated time and check that every claim in your text is true.
+For a `tick` simulation or any figure in the text, also test the model in Node: one assertion per claim (`test/model.test.js`), so that a later change to the model cannot leave the words wrong.
 
 ### 8. Hand over
 If the user will simply open or send the page, give them one file: `node <skill>/scripts/bundle.mjs <app>/index.html out.html`, and keep the folder as the editable source. Developers want the folder. The shipped themes load web fonts when online and fall back to system fonts offline; remove `href` from the theme if the page must make no requests.
+
+If it will be hosted, the folder is already a static site: relative paths, `#/lesson/step` links, no build. Fill in the description and sharing tags in `index.html`, then run `python3 <skill>/scripts/share.py <app>/index.html --step <lesson>/<n>` for a share picture and tab icon drawn from the scene; it lists any tag still missing. Test it from a subfolder on a local server, because that is where wrong paths show. Deploying is the user's decision, so ask first.
+
+### 9. Improve this skill
+Every build is also a test of the skill. Keep a list while you work of whatever cost you a second attempt: a rule you had to guess, a fault the checkers passed, code you wrote that the next app will need too. Then, if this skill folder is the user's own editable copy:
+1. Add an entry to `references/field-notes.md` in the format shown there.
+2. Turn a fault that a script could have seen into a check, and plant the fault to prove the check fails. Prefer that to another paragraph of advice.
+3. Something needed once stays in the notes; when a second build needs it, move it into the starter or the guides.
+4. Re-run both checkers on the starter.
+
+Leave names, clients and private details out of the notes. Do not commit or push unless asked. If the skill is an installed copy, give the user the list instead.
 
 ## What makes it good
 
@@ -91,4 +105,5 @@ If the user will simply open or send the page, give them one file: `node <skill>
 - `references/style-guide.md` - rules for objects, moving things and interface elements. Read before drawing props or adding CSS.
 - `references/theming.md` - every token, toppings, decor slots, how to go from a mood to a theme. Read before making a theme.
 - `references/three-renderer.md` - 3D setup, parity rules, performance.
+- `references/field-notes.md` - what earlier builds taught, and what is still open. Skim before a new app; add to it after.
 - `references/anatomy.md` - what the two reference sites do and why, with measurements. Read when matching their look closely or designing something the starter lacks.

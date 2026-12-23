@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "diorama-ui",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "source": "./",
       "description": "Build interactive, themeable little-world interfaces: isometric or toon-3D scenes with guides, live controls and swappable themes."
     }

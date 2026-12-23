@@ -4,6 +4,7 @@
   python3 check.py <index.html | http://...> [out_dir]
 
 Visits every lesson step in every theme, mode and size, saves one screenshot per theme and size,
+every step (steps/, sheet-*.png) and every control at its limits (poked/, poked-*.png),
 and checks: console errors, sideways overflow, labels covering each other, text cut off in buttons,
 controls that change nothing, keyboard steps, deep links, pause, and reduced motion.
 Needs Playwright: pip install playwright && python3 -m playwright install chromium
@@ -20,10 +21,10 @@ arg = sys.argv[1]
 base = arg if "://" in arg else Path(arg).resolve().as_uri()
 out = Path(sys.argv[2] if len(sys.argv) > 2 else "shots"); out.mkdir(parents=True, exist_ok=True)
 SIZES = {"desktop": (1440, 860), "laptop": (1100, 720), "phone": (390, 844)}
-# Four independent parts, each in its own browser, run side by side.
+# Five independent parts, each in its own browser, run side by side.
 PART = os.environ.get("DIORAMA_PART")
 if not PART:
-    runs = [subprocess.Popen([sys.executable, *sys.argv], env={**os.environ, "DIORAMA_PART": x}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for x in [*SIZES, "behaviour"]]
+    runs = [subprocess.Popen([sys.executable, *sys.argv], env={**os.environ, "DIORAMA_PART": x}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for x in [*SIZES, "behaviour", "poked"]]
     text = [r.communicate()[0] for r in runs]; print("".join(text), end="")
     n = sum(t.count("FAIL  ") for t in text); crashed = any(r.returncode not in (0, 1) or "Traceback" in t for r, t in zip(runs, text))
     print(f"{n} problems{' and a crashed run, see above' if crashed else ''}. Screenshots in {out}/ - look at them; this script cannot judge taste.")
@@ -43,6 +44,23 @@ LAYOUT = """() => { const r=[], W=document.documentElement.clientWidth;
   E.forEach(p=>hud.forEach(q=>{ const w=Math.min(p.right,q.right)-Math.max(p.left,q.left), h=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top); if(w>0&&h>0&&w*h>p.width*p.height*.4) r.push('a stage control covers most of an object'); }));
   const s=document.querySelector('.stage').getBoundingClientRect(); if(s.height<220) r.push(`stage is only ${Math.round(s.height)}px tall`);
   return r; }"""
+
+# a label or tag that lands on a different object reads as that object's name
+ON_TOP = """() => { const r=[], S=app.stage; if(!S.ents) return r; for (const e of S.ents.values()) for (const n of [e.lab, e.top]) { if(!n || n.hidden || !n.offsetWidth) continue; const b=n.getBoundingClientRect(), on=(u,v)=>{ const o=document.elementsFromPoint(b.left+b.width*u, b.top+b.height*v).map(x=>x.closest('.ent')).find(Boolean); return !!o && o!==e.node; }; if(on(.5,.5) || on(.5,.15) && on(.5,.85) || on(.12,.5) && on(.88,.5)) r.push(`"${n.textContent.trim()}" (${e.id}) sits on top of another object; move one of them, or put the tall one at the back`); } return r; }"""
+
+# what a reader can do in this step: [description, state] for both ends of a slider, every option, a toggle flipped, a button pressed once and six times
+POKES = """([l, s]) => { const L=Diorama.lessons.find(x=>x.id===l), S=app.state, out=[]; for (const c of (L.controls||[]).filter(c=>!c.steps||c.steps.includes(s))) {
+  if (c.type==='slider') out.push([`${c.id}=${c.min}`,{[c.id]:c.min}],[`${c.id}=${c.max}`,{[c.id]:c.max}]);
+  else if (c.type==='choice') c.options.forEach(o=>out.push([`${c.id}=${o.v}`,{[c.id]:o.v}]));
+  else if (c.type==='button') { let t={...S}; for (let i=1;i<=6;i++) { t={...t,...(typeof c.set==='function'?c.set(t):c.set)}; if (i===1||i===6&&typeof c.set==='function') out.push([`${c.id} pressed ${i}x`,{...t}]); } }
+  else out.push([`${c.id} on`,{[c.id]:!S[c.id]}]); } return out; }"""
+SETTLE = """([l, s, st]) => { const L=Diorama.lessons.find(x=>x.id===l); app.pause(); if (L.tick) for (let i=0;i<1200;i++) { const p=L.tick(st,.05,s-1); if(!p) break; st={...st,...p}; } app.setState(st); }"""
+def contact(pg, items, name, per, cols):                          # contact sheets, large enough to judge
+    for old in out.glob(f"{name}-*.png"): old.unlink()
+    pg.set_viewport_size({"width": 1960, "height": 600})
+    for i in range(0, len(items), per):
+        html = out / f"{name}.html"; html.write_text(f'<meta charset="utf-8"><body style="margin:4px;display:grid;grid-template-columns:repeat({cols},1fr);gap:6px;font:16px sans-serif">' + "".join(f'<figure style="margin:0"><img src="{f.relative_to(out).as_posix()}" style="width:100%;display:block"><figcaption>{t}</figcaption></figure>' for f, t in items[i:i + per]), encoding="utf-8")
+        pg.goto(html.resolve().as_uri()); pg.screenshot(path=out / f"{name}-{i // per + 1}.png", full_page=True); html.unlink()
 
 with sync_playwright() as p:
     br = p.chromium.launch(args=["--enable-unsafe-swiftshader"])
@@ -73,7 +91,21 @@ with sync_playwright() as p:
             for s in range(1, steps[l] + 1):
                 pg.evaluate("([l,s]) => app.go(l,s)", [l, s]); pg.wait_for_timeout(1300); pg.screenshot(path=out / "steps" / f"{l}-{s}.png")
                 if pg.evaluate("(() => { const b=document.querySelector('.guide-body'), c=[...document.querySelectorAll('.play .ctl')].pop(); return !!c && c.getBoundingClientRect().bottom > b.getBoundingClientRect().bottom + 4; })()"): print(f"warn  {l} step {s}: the last control is below the fold of the panel; shorten the text or show fewer controls")
+                if pg.evaluate("(() => { const b=document.querySelector('.guide-body'), c=b.querySelector('.callout'); return !!c && c.getBoundingClientRect().bottom > b.getBoundingClientRect().bottom + 4; })()"): print(f"warn  {l} step {s}: the note at the end is cut off below the fold; shorten the text, and put anything every reader must see in the mount option `note`")
+                for r in pg.evaluate(ON_TOP): print(f"warn  {l} step {s}: {r}")
         pg.context.close()
+        pg = page(PART); contact(pg, [(out / "steps" / f"{l}-{s}.png", f"{l}-{s}") for l in lessons for s in range(1, steps[l] + 1)], "sheet", 6, 2); pg.context.close()
+    if PART == "poked":                                           # the scene after the reader has acted: every control at both ends, simulations run to rest
+        pg = page("desktop"); pg.goto(base); pg.wait_for_selector(".stage-labels"); (out / "poked").mkdir(exist_ok=True); shots = []
+        for l in lessons:
+            for s in range(1, steps[l] + 1):
+                pg.evaluate("([l,s]) => app.go(l,s)", [l, s]); pg.wait_for_timeout(60); start = pg.evaluate("app.state")
+                for i, (what, patch) in enumerate(pg.evaluate(POKES, [l, s])):
+                    pg.evaluate(SETTLE, [l, s, {**start, **patch}]); pg.wait_for_timeout(330)
+                    for r in pg.evaluate(LAYOUT): fail(f"{l} step {s} with {what}: {r}")
+                    for r in pg.evaluate(ON_TOP): print(f"warn  {l} step {s} with {what}: {r}")
+                    f = out / "poked" / f"{l}-{s}-{i + 1}.png"; pg.locator(".stage").screenshot(path=f); shots.append((f, f"{l} {s}: {what}"))
+        contact(pg, shots, "poked", 12, 3); pg.context.close()
     if PART != "behaviour": br.close(); sys.exit(1 if bad else 0)
     pg = page("desktop"); pg.goto(base); pg.wait_for_selector(".stage-labels")
     for l in lessons:                                             # behaviour

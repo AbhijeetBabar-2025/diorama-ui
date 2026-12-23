@@ -25,7 +25,7 @@ Something that sticks out **sideways on screen** goes along `[+1, -1]` (right) o
 
 `k.anim` with a name of your own adds the class `a-<name>`: write its keyframes in `content/app.css`. Pause and reduced motion stop it for you.
 
-**When the kit is not enough** (a leaf, a blob): in 2D, `k.p(x, y, z)` gives the screen point and `k.o.push('<path …/>')` adds raw SVG. `k.p` also reserves room in the camera, which helps for parts that appear later. Such a prop will not draw in 3D.
+**When the kit is not enough** (a leaf, a blob): in 2D, `k.p(x, y, z)` gives the screen point and `k.o.push('<path …/>')` adds raw SVG. `k.p` also reserves room in the camera, which helps for parts that appear later, but tags then float at that height too. Such a prop will not draw in 3D.
 
 On `'y'` faces `u` is x and `v` is z. On `'x'` faces `u` is y and `v` is z. On `'z'` (tops) `u, v` are x, y. `plain` drops the outline.
 

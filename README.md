@@ -1,29 +1,65 @@
 # diorama-ui
 
-A [Claude Code](https://claude.com/claude-code) skill for building interactive "little world" interfaces: a scene on a stage that readers step through and play with, under a theme that reaches into the objects themselves.
+**Turn "explain how this works" into a small world people can play with.**
 
-![The same lesson in four themes](docs/themes.png)
+A skill for [Claude Code](https://claude.com/claude-code). You name a topic, and it builds a web page with a little scene, a short guide beside it, and something to press.
+
+![Dropping a phone three times: savings pay for two repairs, the third becomes card debt](docs/money.gif)
+
+*Why keep an emergency fund? Drop the phone and see. The savings jar pays for two repairs. The third one becomes debt.*
+
+## How it works
+
+1. **You ask**, in your own words: *"Make an interactive explainer about emergency funds, for young adults."*
+2. **Claude picks real objects for the idea.** Savings become a jar, debt becomes a pile of bricks.
+3. **It tells the story in short steps.** Each step changes one thing in the scene.
+4. **It gives the reader a control.** They press, drag or guess, and the scene answers.
+5. **It dresses the scene in a theme**, such as a corner shop at night or a rainy coffee estate.
+6. **It checks its own work** in a real browser, on computer and phone sizes, and looks at the pictures before handing over.
+
+You get ordinary web files. Open them on your computer or put them on any web host. There is nothing to install or build.
+
+## Made with it
+
+**How coffee grows.** Drag through the months: the rain stops and the berry ripens.
+
+![Dragging a month slider while a coffee berry turns from green to orange, then picking begins](docs/coffee.gif)
+
+**Why one slow server can take down a whole site.** Watch the lights fill up until visitors are turned away.
+
+![One slow server fills every connection until visitors see an error](docs/server.gif)
+
+**One lesson, four looks.** The theme changes the objects too: snow settles on the roofs, and marigolds hang from them at Diwali.
+
+![The same solar power lesson in four themes](docs/themes.png)
+
+These are recordings. The skill comes with the solar power lesson in the last picture, and a second one about a chai stall queue, ready to open and change.
 
 ## Install
+
+In Claude Code:
 
 ```
 /plugin marketplace add AbhijeetBabar-2025/diorama-ui
 /plugin install diorama-ui@diorama-ui
 ```
 
-Then ask for what you want:
+Then ask for something:
 
 > Make an interactive explainer of how DNS works, with a night-train theme.
 
-## What you get
+## For developers
 
-- **A starter app** with no dependencies and no build step. Open `skills/diorama-ui/assets/starter/index.html`.
-- **Four themes**, light and dark: Ledger, Winter fair, Diwali night, Tidepool. A guide explains how to make your own.
-- **A style guide you can look at:** `style-guide.html` shows every object, control and colour in any theme.
+- **Starter app:** no dependencies, no build step. Open `skills/diorama-ui/assets/starter/index.html`.
+- **Separate parts:** lessons, objects, theme and layout are plain data in their own files, so changing one does not touch the others.
+- **Themes:** Ledger, Winter fair, Diwali night and Tidepool, each light and dark, plus a guide to making your own. `style-guide.html` shows every object, control and colour.
 - **Two renderers, same content:** SVG isometric by default, or Three.js toon 3D (needs `npm install three@0.180` and a local server).
-- **Checkers:** `validate.mjs` (Node) for broken references, contrast and style rules; `check.py` (Python with Playwright) for layout, phones, keyboard and reduced motion in a real browser; `bundle.mjs` to pack an app into one HTML file.
-
-Lessons, objects, theme and layout are separate, so changing one does not touch the others.
+- **Scripts:**
+  - `validate.mjs` (Node) finds broken references, poor contrast and style slips.
+  - `check.py` (Python with Playwright) tests every step, theme, screen size and control in a real browser.
+  - `bundle.mjs` packs an app into one HTML file.
+  - `share.py` makes the share picture and tab icon for hosting.
+- **Field notes:** `references/field-notes.md` records what each build taught the skill.
 
 ## Good to know
 
